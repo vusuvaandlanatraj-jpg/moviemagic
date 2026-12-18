@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if is_preview %}Review &amp; Confirm Booking{% else %}Booking Confirmed {{ booking.booking_id }}{% endif %} — MOVIE MAGIC
+{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="section-eyebrow">
+      {% if is_preview %}&#128203; Step 2 of 2 &middot; Review Summary{% else %}&#9989; E-Ticket Pass{% endif %}
+    </div>
+    <h1 class="section-title">
+      {% if is_preview %}
+        Review Your <span class="text-gold">Booking Summary</span>
+      {% else %}
+        Booking <span class="text-gold">Confirmed!</span>
+      {% endif %}
+    </h1>
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container">
+    <div class="ticket-card">
+      <div class="ticket-header">
+        <div>
+          <div style="font-size:0.76rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent-gold);font-weight:700;">
+            {% if is_preview %}Reservation Reference{% else %}Official Booking ID{% endif %}
+          </div>
+          <div style="font-size:1.35rem;font-weight:800;letter-spacing:0.04em;">{{ booking.booking_id }}</div>
+        </div>
+        <div>
+          {% if is_preview %}
+            <span class="status-badge" style="background:rgba(245,197,24,0.16);color:var(--accent-gold);border-color:var(--border-gold);">
+              AWAITING CONFIRMATION
+            </span>
+          {% else %}
+            <span class="status-badge">{{ booking.status }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="ticket-body">
+        <div class="ticket-poster">
+          <img src="{{ url_for('static', filename=booking.movie_poster) }}" alt="{{ booking.movie_title }}" />
+        </div>
+
+        <div>
+          <h2 style="font-size:1.55rem;margin-bottom:14px;">{{ booking.movie_title }}</h2>
+
+          <div class="summary-row">
+            <span class="text-muted">Booking ID</span>
+            <strong>{{ booking.booking_id }}</strong>
+          </div>
+          <div class="summary-row">
+            <span class="text-muted">Theatre</span>
+            <strong>{{ booking.theatre_name }}{% if booking.theatre_location %} ({{ booking.theatre_location }}){% endif %}</strong>
+          </div>
+          <div class="summary-row">
+            <span class="text-muted">Show Date</span>
+            <strong>{{ booking.show_date }}</strong>
+          </div>
+          <div class="summary-row">
+            <span class="text-muted">Showtime</span>
+            <strong>{{ booking.show_time }}</strong>
+          </div>
+          <div class="summary-row">
+            <span class="text-muted">Selected Seats</span>
+            <div>
+              {% for s in booking.seats %}
+                <span class="seat-tag" style="margin-left:4px;">{{ s }}</span>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="summary-row">
+            <span class="text-muted">Number of Tickets</span>
+            <strong>{{ booking.num_tickets }} &times; &#8377;{{ booking.price_per_ticket }}</strong>
+          </div>
+
+          <div class="summary-total" style="margin-top:6px;">
+            <span>Total Amount</span>
+            <span>&#8377;{{ booking.total_amount }}</span>
+          </div>
+
+          {% if is_preview %}
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;">
+              <form action="{{ url_for('confirm_booking') }}" method="post">
+                <input type="hidden" name="movie_id" value="{{ booking.movie_id }}" />
+                <input type="hidden" name="show_id" value="{{ booking.show_id }}" />
+                <input type="hidden" name="selected_seats" value="{{ booking.seats|join(',') }}" />
+                <button type="submit" class="btn btn-primary btn-lg">
+                  Confirm Booking
+                </button>
+              </form>
+              <a href="{{ url_for('booking', movie_id=booking.movie_id, show_id=booking.show_id) }}" class="btn btn-outline btn-lg">
+                &larr; Change Seats
+              </a>
+            </div>
+          {% else %}
+            <div style="padding:12px 16px;border-radius:10px;background:var(--bg-secondary);border:1px solid var(--border-subtle);margin-bottom:18px;font-size:0.86rem;color:var(--text-secondary);">
+              {% if booking.sns_notified %}
+                &#9993; Confirmation email dispatched via <strong>Amazon SNS</strong> to <strong>{{ booking.user_email }}</strong>.
+              {% else %}
+                &#9993; Booking saved securely! Confirmation notification prepared for <strong>{{ booking.user_email }}</strong>
+                <span class="text-muted">(Configure <code>SNS_TOPIC_ARN</code> to dispatch live AWS SNS emails).</span>
+              {% endif %}
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+              <a href="{{ url_for('dashboard') }}" class="btn btn-gold">View My Bookings</a>
+              <button type="button" onclick="window.print()" class="btn btn-outline">Print E-Ticket</button>
+              <a href="{{ url_for('movies') }}" class="btn btn-outline">Browse More Movies</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

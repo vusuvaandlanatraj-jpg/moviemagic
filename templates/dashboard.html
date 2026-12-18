@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard — MOVIE MAGIC{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+      <div>
+        <div class="section-eyebrow">&#128100; Personal Account</div>
+        <h1 class="section-title">Welcome, <span class="text-gold">{{ user.full_name }}</span></h1>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <a href="{{ url_for('movies') }}" class="btn btn-primary">Book New Ticket</a>
+        <a href="{{ url_for('logout') }}" class="btn btn-outline">Logout</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container">
+    <!-- User Stats & Profile Summary -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Bookings</div>
+        <div class="stat-value">{{ bookings|length }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tickets Purchased</div>
+        <div class="stat-value">{{ total_tickets }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Spent</div>
+        <div class="stat-value">&#8377;{{ total_spent }}</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 2.2fr;gap:28px;align-items:start;" class="dashboard-split">
+      <!-- User Profile Card -->
+      <div class="panel-card">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+          <div class="user-avatar" style="width:52px;height:52px;font-size:1.3rem;">
+            {{ user.full_name[0]|upper }}
+          </div>
+          <div>
+            <h2 style="font-size:1.2rem;">{{ user.full_name }}</h2>
+            <span class="status-badge">{{ user.role|upper }}</span>
+          </div>
+        </div>
+
+        <h3 style="font-size:0.9rem;color:var(--accent-gold);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">
+          Personal Information
+        </h3>
+        <div class="summary-row">
+          <span class="text-muted">User ID</span>
+          <strong>{{ user.user_id }}</strong>
+        </div>
+        <div class="summary-row">
+          <span class="text-muted">Full Name</span>
+          <strong>{{ user.full_name }}</strong>
+        </div>
+        <div class="summary-row">
+          <span class="text-muted">Email</span>
+          <strong>{{ user.email }}</strong>
+        </div>
+        <div class="summary-row" style="border-bottom:none;">
+          <span class="text-muted">Member Since</span>
+          <strong>{{ user.created_at[:10] }}</strong>
+        </div>
+
+        <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;">
+          {% if user.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-gold" style="width:100%;">Open Admin Dashboard</a>
+          {% endif %}
+          <a href="{{ url_for('logout') }}" class="btn btn-danger-outline" style="width:100%;">Logout</a>
+        </div>
+      </div>
+
+      <!-- My Bookings / Booking History -->
+      <div>
+        <div class="section-header" style="margin-bottom:18px;">
+          <div>
+            <h2 style="font-size:1.4rem;">My <span class="text-gold">Bookings</span></h2>
+            <p style="font-size:0.88rem;color:var(--text-muted);">Your complete cinema ticket history and live booking status.</p>
+          </div>
+        </div>
+
+        {% if bookings %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Movie</th>
+                <th>Theatre &amp; Show</th>
+                <th>Seats</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Pass</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in bookings %}
+              <tr>
+                <td><strong>{{ b.booking_id }}</strong></td>
+                <td>{{ b.movie_title }}</td>
+                <td>
+                  <div>{{ b.theatre_name }}</div>
+                  <small class="text-muted">{{ b.show_date }} &bull; {{ b.show_time }}</small>
+                </td>
+                <td>{{ b.seats|join(', ') }}</td>
+                <td><strong>&#8377;{{ b.total_amount }}</strong></td>
+                <td><span class="status-badge">{{ b.status }}</span></td>
+                <td>
+                  <a href="{{ url_for('booking_confirmation', booking_id=b.booking_id) }}" class="btn btn-outline btn-sm">View</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="panel-card" style="text-align:center;padding:44px 24px;">
+          <h3 style="margin-bottom:8px;">No bookings yet</h3>
+          <p style="color:var(--text-secondary);margin-bottom:18px;">
+            Pick a blockbuster and reserve your favourite cinema seats!
+          </p>
+          <a href="{{ url_for('movies') }}" class="btn btn-primary">Explore Movies</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

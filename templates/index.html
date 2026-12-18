@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}MOVIE MAGIC — Book Cinema Tickets Online{% endblock %}
+
+{% block content %}
+<!-- Hero / Featured Movie Banner -->
+{% if featured_movie %}
+<section class="hero-section">
+  <div class="hero-backdrop" style="background-image: url('{{ url_for('static', filename=featured_movie.poster) }}');"></div>
+  <div class="hero-overlay"></div>
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-badge">&#9733; Featured Premiere &middot; {{ featured_movie.status_tag }}</div>
+        <h1 class="hero-title">{{ featured_movie.title }}</h1>
+        <p class="hero-tagline">&ldquo;Your Movies, Your Moments, Your Magic.&rdquo;</p>
+        <p class="hero-desc">{{ featured_movie.description }}</p>
+
+        <div class="hero-meta">
+          <span class="meta-pill">&#9733; {{ featured_movie.rating }}/10</span>
+          <span class="meta-pill">{{ featured_movie.genre }}</span>
+          <span class="meta-pill">{{ featured_movie.language }}</span>
+          <span class="meta-pill">{{ featured_movie.duration }}</span>
+          <span class="meta-pill">Tickets &#8377;{{ ticket_price }}</span>
+        </div>
+
+        <div class="hero-cta-row">
+          <a href="{{ url_for('booking', movie_id=featured_movie.movie_id) }}" class="btn btn-primary btn-lg">
+            Book Tickets Now
+          </a>
+          <a href="{{ url_for('movie_details', movie_id=featured_movie.movie_id) }}" class="btn btn-outline btn-lg">
+            View Details
+          </a>
+        </div>
+
+        <form action="{{ url_for('movies') }}" method="get" class="hero-search-form">
+          <input
+            type="text"
+            name="q"
+            placeholder="Search movies by title, genre, language, or cast..."
+            aria-label="Search movies"
+          />
+          <button type="submit" class="btn btn-gold">Search Movies</button>
+        </form>
+      </div>
+
+      <div class="hero-poster-showcase">
+        <a href="{{ url_for('movie_details', movie_id=featured_movie.movie_id) }}" class="hero-poster-frame">
+          <img
+            src="{{ url_for('static', filename=featured_movie.poster) }}"
+            alt="{{ featured_movie.title }}"
+          />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Trending Movies Section -->
+<section class="page-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">&#128293; Box Office Buzz</div>
+        <h2 class="section-title">Trending <span class="text-gold">Movies</span></h2>
+      </div>
+      <a href="{{ url_for('movies', category='trending') }}" class="btn btn-outline btn-sm">Explore All Trending &rarr;</a>
+    </div>
+
+    <div class="movies-grid">
+      {% for movie in trending_movies %}
+      <article class="movie-card">
+        <div class="movie-poster-wrap">
+          <img src="{{ url_for('static', filename=movie.poster) }}" alt="{{ movie.title }}" loading="lazy" />
+          <div class="poster-badges">
+            <span class="badge-rating">&#9733; {{ movie.rating }}</span>
+            <span class="badge-status">{{ movie.status_tag }}</span>
+          </div>
+        </div>
+        <div class="movie-card-body">
+          <h3 class="movie-card-title">{{ movie.title }}</h3>
+          <div class="movie-card-meta">
+            <span>{{ movie.genre }}</span> &bull;
+            <span>{{ movie.language }}</span> &bull;
+            <span>{{ movie.duration }}</span>
+          </div>
+          <p class="movie-card-desc">{{ movie.description }}</p>
+          <div class="movie-card-actions">
+            <a href="{{ url_for('movie_details', movie_id=movie.movie_id) }}" class="btn btn-outline btn-sm">View Details</a>
+            <a href="{{ url_for('booking', movie_id=movie.movie_id) }}" class="btn btn-primary btn-sm">Book Now</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Now Showing Section -->
+<section class="page-section page-section-alt">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">&#127916; In Theatres Today</div>
+        <h2 class="section-title">Now <span class="text-red">Showing</span></h2>
+      </div>
+      <a href="{{ url_for('movies') }}" class="btn btn-outline btn-sm">View All Movies &rarr;</a>
+    </div>
+
+    <div class="movies-grid">
+      {% for movie in now_showing %}
+      <article class="movie-card">
+        <div class="movie-poster-wrap">
+          <img src="{{ url_for('static', filename=movie.poster) }}" alt="{{ movie.title }}" loading="lazy" />
+          <div class="poster-badges">
+            <span class="badge-rating">&#9733; {{ movie.rating }}</span>
+            <span class="badge-status">{{ movie.status_tag }}</span>
+          </div>
+        </div>
+        <div class="movie-card-body">
+          <h3 class="movie-card-title">{{ movie.title }}</h3>
+          <div class="movie-card-meta">
+            <span>{{ movie.genre }}</span> &bull;
+            <span>{{ movie.language }}</span> &bull;
+            <span>{{ movie.duration }}</span>
+          </div>
+          <p class="movie-card-desc">{{ movie.description }}</p>
+          <div class="movie-card-actions">
+            <a href="{{ url_for('movie_details', movie_id=movie.movie_id) }}" class="btn btn-outline btn-sm">View Details</a>
+            <a href="{{ url_for('booking', movie_id=movie.movie_id) }}" class="btn btn-primary btn-sm">Book Now</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Upcoming Movies Section -->
+<section class="page-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">&#10024; Coming Soon</div>
+        <h2 class="section-title">Upcoming <span class="text-gold">Movies</span></h2>
+      </div>
+      <a href="{{ url_for('movies', category='upcoming') }}" class="btn btn-outline btn-sm">See Upcoming &rarr;</a>
+    </div>
+
+    <div class="movies-grid">
+      {% for movie in upcoming_movies %}
+      <article class="movie-card">
+        <div class="movie-poster-wrap">
+          <img src="{{ url_for('static', filename=movie.poster) }}" alt="{{ movie.title }}" loading="lazy" />
+          <div class="poster-badges">
+            <span class="badge-rating">&#9733; {{ movie.rating }}</span>
+            <span class="badge-status upcoming">{{ movie.status_tag }}</span>
+          </div>
+        </div>
+        <div class="movie-card-body">
+          <h3 class="movie-card-title">{{ movie.title }}</h3>
+          <div class="movie-card-meta">
+            <span>{{ movie.genre }}</span> &bull;
+            <span>{{ movie.language }}</span> &bull;
+            <span>{{ movie.release_date }}</span>
+          </div>
+          <p class="movie-card-desc">{{ movie.description }}</p>
+          <div class="movie-card-actions">
+            <a href="{{ url_for('movie_details', movie_id=movie.movie_id) }}" class="btn btn-outline btn-sm">View Details</a>
+            <a href="{{ url_for('booking', movie_id=movie.movie_id) }}" class="btn btn-gold btn-sm">Pre-Book</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Popular Genres Section -->
+<section class="page-section page-section-alt">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">&#127917; Browse By Mood</div>
+        <h2 class="section-title">Popular <span class="text-gold">Genres</span></h2>
+      </div>
+    </div>
+
+    <div class="genres-grid">
+      {% set genre_icons = {
+        'Sci-Fi': '🚀',
+        'Action': '💥',
+        'Thriller': '🕵️',
+        'Romance': '❤️',
+        'Drama': '🎭',
+        'Animation': '✨',
+        'Comedy': '😄',
+        'Fantasy': '🐉'
+      } %}
+      {% for g in genres %}
+      <a href="{{ url_for('movies', genre=g) }}" class="genre-card">
+        <span class="genre-icon">{{ genre_icons.get(g, '🎬') }}</span>
+        <span>{{ g }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

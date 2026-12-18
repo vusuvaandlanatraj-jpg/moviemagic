@@ -1,0 +1,440 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Control Center — MOVIE MAGIC{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+      <div>
+        <div class="section-eyebrow">&#9881; Role-Based Administrator Dashboard</div>
+        <h1 class="section-title">Movie Magic <span class="text-gold">Control Center</span></h1>
+        <p style="color:var(--text-secondary);margin-top:4px;">
+          Active Storage: <strong>{{ storage_backend }}</strong> &bull;
+          SNS Notifications: <strong>{% if sns_configured %}Enabled{% else %}Local Dev Mode{% endif %}</strong>
+        </p>
+      </div>
+      <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout Admin</a>
+    </div>
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container">
+    <!-- Dashboard Statistics -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Registered Users</div>
+        <div class="stat-value">{{ stats.total_users }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Movies</div>
+        <div class="stat-value">{{ stats.total_movies }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Bookings</div>
+        <div class="stat-value">{{ stats.total_bookings }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Gross Ticket Revenue</div>
+        <div class="stat-value text-gold">&#8377;{{ stats.total_revenue }}</div>
+      </div>
+    </div>
+
+    <!-- Admin Section Tabs -->
+    <div class="admin-tabs">
+      <button type="button" class="tab-btn active" data-admin-tab="movies">Movies ({{ movies|length }})</button>
+      <button type="button" class="tab-btn" data-admin-tab="theatres">Theatres ({{ theatres|length }})</button>
+      <button type="button" class="tab-btn" data-admin-tab="showtimes">Showtimes ({{ shows|length }})</button>
+      <button type="button" class="tab-btn" data-admin-tab="bookings">All Bookings ({{ bookings|length }})</button>
+      <button type="button" class="tab-btn" data-admin-tab="users">Registered Users ({{ users|length }})</button>
+    </div>
+
+    <!-- TAB 1: MOVIES MANAGEMENT -->
+    <div class="tab-panel active" data-admin-panel="movies">
+      <div class="panel-card" style="margin-bottom:28px;">
+        <h2 style="font-size:1.25rem;margin-bottom:16px;">Add New Movie</h2>
+        <form action="{{ url_for('admin_add_movie') }}" method="post">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Movie Title</label>
+              <input type="text" name="title" class="form-control" placeholder="e.g. Galactic Odyssey" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Genre</label>
+              <input type="text" name="genre" class="form-control" placeholder="Sci-Fi, Action, Drama..." required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Language</label>
+              <input type="text" name="language" class="form-control" placeholder="English, Hindi, Tamil..." required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Duration</label>
+              <input type="text" name="duration" class="form-control" placeholder="e.g. 2h 15m" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Rating (out of 10)</label>
+              <input type="text" name="rating" class="form-control" placeholder="e.g. 8.8" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select name="category" class="form-control">
+                <option value="now_showing">Now Showing</option>
+                <option value="trending">Trending</option>
+                <option value="upcoming">Upcoming</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Release Date</label>
+              <input type="date" name="release_date" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Poster Artwork</label>
+              <select name="poster" class="form-control">
+                {% for label, path in poster_choices %}
+                  <option value="{{ path }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Cast (comma-separated)</label>
+            <input type="text" name="cast" class="form-control" placeholder="Actor 1, Actor 2, Actor 3" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" placeholder="Enter movie synopsis..." required></textarea>
+          </div>
+
+          <div class="form-group" style="display:flex;align-items:center;gap:10px;">
+            <input type="checkbox" id="add_is_featured" name="is_featured" />
+            <label for="add_is_featured" style="font-size:0.9rem;color:var(--text-secondary);">Set as Hero Featured Movie on Home Page</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Add Movie</button>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Poster</th>
+              <th>Title</th>
+              <th>Genre &amp; Lang</th>
+              <th>Duration</th>
+              <th>Rating</th>
+              <th>Category</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in movies %}
+            <tr>
+              <td>
+                <img src="{{ url_for('static', filename=m.poster) }}" alt="{{ m.title }}" style="width:44px;height:64px;object-fit:cover;border-radius:6px;" />
+              </td>
+              <td>
+                <strong>{{ m.title }}</strong>
+                {% if m.is_featured %}
+                  <span class="status-badge" style="margin-left:6px;background:var(--accent-gold-soft);color:var(--accent-gold);border-color:var(--border-gold);">Featured</span>
+                {% endif %}
+              </td>
+              <td>{{ m.genre }} &bull; {{ m.language }}</td>
+              <td>{{ m.duration }}</td>
+              <td>&#9733; {{ m.rating }}</td>
+              <td>{{ m.status_tag }}</td>
+              <td>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-sm"
+                    onclick='openEditMovieModal({{ m|tojson }})'
+                  >Edit</button>
+                  <form action="{{ url_for('admin_delete_movie', movie_id=m.movie_id) }}" method="post" onsubmit="return confirm('Delete {{ m.title }} and its showtimes?');">
+                    <button type="submit" class="btn btn-danger-outline btn-sm">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: THEATRES MANAGEMENT -->
+    <div class="tab-panel" data-admin-panel="theatres">
+      <div class="panel-card" style="margin-bottom:28px;">
+        <h2 style="font-size:1.25rem;margin-bottom:16px;">Add New Theatre</h2>
+        <form action="{{ url_for('admin_add_theatre') }}" method="post" class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Theatre Name</label>
+            <input type="text" name="name" class="form-control" placeholder="e.g. Movie Magic IMAX" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location</label>
+            <input type="text" name="location" class="form-control" placeholder="Mall / City" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Screens</label>
+            <input type="text" name="screens" class="form-control" value="Screen 1, IMAX Laser" />
+          </div>
+          <div class="form-group" style="display:flex;align-items:flex-end;">
+            <button type="submit" class="btn btn-gold">Add Theatre</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Theatre ID</th>
+              <th>Name</th>
+              <th>Location</th>
+              <th>Screens</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for th in theatres %}
+            <tr>
+              <td><code>{{ th.theatre_id }}</code></td>
+              <td><strong>{{ th.name }}</strong></td>
+              <td>{{ th.location }}</td>
+              <td>{{ th.screens }}</td>
+              <td>
+                <form action="{{ url_for('admin_delete_theatre', theatre_id=th.theatre_id) }}" method="post" onsubmit="return confirm('Delete theatre {{ th.name }}?');">
+                  <button type="submit" class="btn btn-danger-outline btn-sm">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: SHOWTIMES MANAGEMENT -->
+    <div class="tab-panel" data-admin-panel="showtimes">
+      <div class="panel-card" style="margin-bottom:28px;">
+        <h2 style="font-size:1.25rem;margin-bottom:16px;">Schedule New Showtime</h2>
+        <form action="{{ url_for('admin_add_show') }}" method="post" class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Select Movie</label>
+            <select name="movie_id" class="form-control" required>
+              {% for m in movies %}
+                <option value="{{ m.movie_id }}">{{ m.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Select Theatre</label>
+            <select name="theatre_id" class="form-control" required>
+              {% for th in theatres %}
+                <option value="{{ th.theatre_id }}">{{ th.name }} ({{ th.location }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Show Date</label>
+            <input type="date" name="show_date" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Showtime</label>
+            <input type="text" name="show_time" class="form-control" placeholder="e.g. 07:30 PM" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ticket Price (&#8377;)</label>
+            <input type="number" name="price" class="form-control" value="{{ ticket_price }}" min="50" required />
+          </div>
+          <div class="form-group" style="display:flex;align-items:flex-end;">
+            <button type="submit" class="btn btn-primary">Schedule Showtime</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Show ID</th>
+              <th>Movie</th>
+              <th>Theatre</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Price</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sh in shows %}
+            <tr>
+              <td><code>{{ sh.show_id }}</code></td>
+              <td><strong>{{ sh.movie_title or sh.movie_id }}</strong></td>
+              <td>{{ sh.theatre_name }}</td>
+              <td>{{ sh.show_date }}</td>
+              <td>{{ sh.show_time }}</td>
+              <td>&#8377;{{ sh.price }}</td>
+              <td>
+                <form action="{{ url_for('admin_delete_show', show_id=sh.show_id) }}" method="post">
+                  <button type="submit" class="btn btn-danger-outline btn-sm">Remove</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: ALL BOOKINGS -->
+    <div class="tab-panel" data-admin-panel="bookings">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Customer</th>
+              <th>Movie</th>
+              <th>Theatre &amp; Show</th>
+              <th>Seats</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+            <tr>
+              <td><strong>{{ b.booking_id }}</strong></td>
+              <td>
+                <div>{{ b.user_name }}</div>
+                <small class="text-muted">{{ b.user_email }}</small>
+              </td>
+              <td>{{ b.movie_title }}</td>
+              <td>
+                <div>{{ b.theatre_name }}</div>
+                <small class="text-muted">{{ b.show_date }} &bull; {{ b.show_time }}</small>
+              </td>
+              <td>{{ b.seats|join(', ') }}</td>
+              <td><strong>&#8377;{{ b.total_amount }}</strong></td>
+              <td><span class="status-badge">{{ b.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 5: REGISTERED USERS -->
+    <div class="tab-panel" data-admin-panel="users">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>User ID</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Joined</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td><code>{{ u.user_id }}</code></td>
+              <td><strong>{{ u.full_name }}</strong></td>
+              <td>{{ u.email }}</td>
+              <td>
+                <span class="status-badge" style="{% if u.role == 'admin' %}background:rgba(245,197,24,0.18);color:var(--accent-gold);border-color:var(--border-gold);{% endif %}">
+                  {{ u.role|upper }}
+                </span>
+              </td>
+              <td>{{ u.created_at[:10] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Edit Movie Modal -->
+<div class="modal-backdrop" id="editMovieModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+      <h2 style="font-size:1.35rem;">Edit <span class="text-gold">Movie</span></h2>
+      <button type="button" class="flash-close" onclick="closeEditMovieModal()">&times;</button>
+    </div>
+
+    <form id="editMovieForm" method="post">
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Title</label>
+          <input type="text" id="edit_title" name="title" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Genre</label>
+          <input type="text" id="edit_genre" name="genre" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Language</label>
+          <input type="text" id="edit_language" name="language" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Duration</label>
+          <input type="text" id="edit_duration" name="duration" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rating</label>
+          <input type="text" id="edit_rating" name="rating" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select id="edit_category" name="category" class="form-control">
+            <option value="now_showing">Now Showing</option>
+            <option value="trending">Trending</option>
+            <option value="upcoming">Upcoming</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Release Date</label>
+          <input type="date" id="edit_release_date" name="release_date" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Poster Path</label>
+          <select id="edit_poster" name="poster" class="form-control">
+            {% for label, path in poster_choices %}
+              <option value="{{ path }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Cast</label>
+        <input type="text" id="edit_cast" name="cast" class="form-control" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea id="edit_description" name="description" class="form-control" required></textarea>
+      </div>
+
+      <div class="form-group" style="display:flex;align-items:center;gap:10px;">
+        <input type="checkbox" id="edit_is_featured" name="is_featured" />
+        <label for="edit_is_featured" style="font-size:0.9rem;color:var(--text-secondary);">Featured on Hero Banner</label>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeEditMovieModal()">Cancel</button>
+        <button type="submit" class="btn btn-gold">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

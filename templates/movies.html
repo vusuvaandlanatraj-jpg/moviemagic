@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Movies — MOVIE MAGIC{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="section-eyebrow">&#127916; Complete Catalogue</div>
+    <h1 class="section-title">Explore <span class="text-gold">Movies</span></h1>
+    <p style="color:var(--text-secondary);margin-top:6px;">
+      Browse our latest blockbusters, filter by genre, and reserve your favourite seats for &#8377;{{ ticket_price }} per ticket.
+    </p>
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container">
+    <!-- Search & Genre Filters -->
+    <form action="{{ url_for('movies') }}" method="get" class="filter-bar">
+      <div class="filter-search-group">
+        <input
+          type="text"
+          name="q"
+          class="form-control"
+          value="{{ search_query }}"
+          placeholder="Search by movie name, cast, or language..."
+        />
+        <input type="hidden" name="genre" value="{{ selected_genre }}" />
+        <input type="hidden" name="category" value="{{ selected_category }}" />
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if search_query or selected_genre != 'All' or selected_category != 'all' %}
+          <a href="{{ url_for('movies') }}" class="btn btn-outline">Reset</a>
+        {% endif %}
+      </div>
+
+      <div class="genre-pills">
+        <a
+          href="{{ url_for('movies', q=search_query, genre='All', category=selected_category) }}"
+          class="genre-pill {% if selected_genre|lower == 'all' %}active{% endif %}"
+        >All Genres</a>
+        {% for g in genres %}
+        <a
+          href="{{ url_for('movies', q=search_query, genre=g, category=selected_category) }}"
+          class="genre-pill {% if selected_genre|lower == g|lower %}active{% endif %}"
+        >{{ g }}</a>
+        {% endfor %}
+      </div>
+    </form>
+
+    {% if movies %}
+      <div class="movies-grid">
+        {% for movie in movies %}
+        <article class="movie-card">
+          <div class="movie-poster-wrap">
+            <img src="{{ url_for('static', filename=movie.poster) }}" alt="{{ movie.title }}" loading="lazy" />
+            <div class="poster-badges">
+              <span class="badge-rating">&#9733; {{ movie.rating }}</span>
+              <span class="badge-status {% if movie.category == 'upcoming' %}upcoming{% endif %}">{{ movie.status_tag }}</span>
+            </div>
+          </div>
+          <div class="movie-card-body">
+            <h3 class="movie-card-title">{{ movie.title }}</h3>
+            <div class="movie-card-meta">
+              <span>{{ movie.genre }}</span> &bull;
+              <span>{{ movie.language }}</span> &bull;
+              <span>{{ movie.duration }}</span>
+            </div>
+            <p class="movie-card-desc">{{ movie.description }}</p>
+            <div class="movie-card-actions">
+              <a href="{{ url_for('movie_details', movie_id=movie.movie_id) }}" class="btn btn-outline btn-sm">View Details</a>
+              <a href="{{ url_for('booking', movie_id=movie.movie_id) }}" class="btn btn-primary btn-sm">Book Now</a>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="panel-card" style="text-align:center;padding:56px 24px;">
+        <h3 style="margin-bottom:10px;">No movies matched your search</h3>
+        <p style="color:var(--text-secondary);margin-bottom:20px;">
+          Try clearing your search terms or selecting another genre filter.
+        </p>
+        <a href="{{ url_for('movies') }}" class="btn btn-gold">Show All Movies</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

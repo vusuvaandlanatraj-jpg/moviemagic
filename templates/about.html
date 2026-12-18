@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}About Us — MOVIE MAGIC{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div class="section-eyebrow">&#127916; Our Story &amp; Cloud Architecture</div>
+    <h1 class="section-title">About <span class="text-gold">MOVIE MAGIC</span></h1>
+    <p style="color:var(--text-secondary);max-width:720px;margin-top:8px;">
+      &ldquo;Your Movies, Your Moments, Your Magic.&rdquo; — Built to deliver lightning-fast movie discovery, real-time seat reservations, and cloud-scale reliability.
+    </p>
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container">
+    <div class="stats-grid" style="margin-bottom:40px;">
+      <div class="stat-card">
+        <div class="stat-label">Active Titles</div>
+        <div class="stat-value">{{ stats.movies }}+</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Partner Multiplexes</div>
+        <div class="stat-value">{{ stats.theatres }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tickets Booked</div>
+        <div class="stat-value">{{ stats.bookings }}+</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Flat Seat Pricing</div>
+        <div class="stat-value text-gold">&#8377;{{ ticket_price }}</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap:28px;">
+      <div class="panel-card">
+        <h2 style="font-size:1.35rem;margin-bottom:12px;">Smart Cinema Ticketing</h2>
+        <p style="color:var(--text-secondary);margin-bottom:14px;">
+          Movie Magic is a full-stack smart movie ticket booking platform designed to bring effortless cinema experiences to movie lovers. From trending blockbusters to upcoming premieres, users can explore movies, inspect cast and showtimes, select exact seats in an interactive auditorium map, and confirm tickets in seconds.
+        </p>
+        <p style="color:var(--text-secondary);">
+          Every seat reservation is protected by atomic transactional locking, guaranteeing that two guests can never double-book the same seat at the same time.
+        </p>
+      </div>
+
+      <div class="panel-card">
+        <h2 style="font-size:1.35rem;margin-bottom:12px;">Powered by <span class="text-gold">AWS Cloud</span></h2>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:12px;color:var(--text-secondary);">
+          <li><strong class="text-gold">Amazon DynamoDB:</strong> NoSQL storage across 5 tables (<code>Users</code>, <code>Movies</code>, <code>Shows</code>, <code>Seats</code>, <code>Bookings</code>) with <code>TransactWriteItems</code> concurrency protection.</li>
+          <li><strong class="text-gold">Amazon SNS:</strong> Instant booking confirmation emails and support alerts dispatched via Boto3 using IAM Roles.</li>
+          <li><strong class="text-gold">AWS EC2 + Gunicorn + Nginx:</strong> High-availability Linux hosting behind an Nginx reverse proxy.</li>
+          <li><strong class="text-gold">Local Dev Mode:</strong> Seamless SQLite fallback so the full platform runs out-of-the-box offline or in development.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

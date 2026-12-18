@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} — MOVIE MAGIC{% endblock %}
+
+{% block content %}
+<section class="details-hero">
+  <div class="container">
+    <div class="details-grid">
+      <div class="details-poster">
+        <img src="{{ url_for('static', filename=movie.poster) }}" alt="{{ movie.title }}" />
+      </div>
+
+      <div>
+        <div class="hero-badge">&#9733; {{ movie.rating }}/10 &middot; {{ movie.status_tag }}</div>
+        <h1 class="hero-title" style="font-size:clamp(2rem,3.5vw,3rem);">{{ movie.title }}</h1>
+
+        <div class="hero-meta" style="margin-top:16px;">
+          <span class="meta-pill">Genre: {{ movie.genre }}</span>
+          <span class="meta-pill">Language: {{ movie.language }}</span>
+          <span class="meta-pill">Duration: {{ movie.duration }}</span>
+          <span class="meta-pill">Release: {{ movie.release_date }}</span>
+          <span class="meta-pill" style="color:var(--accent-gold);">&#8377;{{ ticket_price }} / Seat</span>
+        </div>
+
+        <h3 style="margin-bottom:8px;color:var(--accent-gold);font-size:1rem;text-transform:uppercase;letter-spacing:0.06em;">Synopsis</h3>
+        <p style="color:var(--text-secondary);font-size:1.03rem;margin-bottom:24px;max-width:720px;">
+          {{ movie.description }}
+        </p>
+
+        <h3 style="margin-bottom:8px;color:var(--accent-gold);font-size:1rem;text-transform:uppercase;letter-spacing:0.06em;">Featured Cast</h3>
+        <div class="cast-chips" style="margin-bottom:28px;">
+          {% for actor in cast_list %}
+            <span class="cast-chip">{{ actor }}</span>
+          {% endfor %}
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:14px;">
+          <a href="{{ url_for('booking', movie_id=movie.movie_id) }}" class="btn btn-primary btn-lg">
+            Book Tickets
+          </a>
+          <a href="{{ url_for('movies') }}" class="btn btn-outline btn-lg">
+            &larr; Back to Movies
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Available Theatres, Dates & Show Timings -->
+<section class="page-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">&#127903; Showtimes &amp; Venues</div>
+        <h2 class="section-title">Available <span class="text-gold">Theatres &amp; Timings</span></h2>
+      </div>
+      {% if available_dates %}
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        {% for d in available_dates %}
+          <span class="meta-pill">{{ d }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if theatres %}
+      {% for th in theatres %}
+      <div class="theatre-schedule-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h3 style="font-size:1.2rem;">{{ th.theatre_name }}</h3>
+            <p style="color:var(--text-muted);font-size:0.9rem;">{{ th.theatre_location }}</p>
+          </div>
+          <span class="meta-pill" style="color:var(--accent-gold);">&#8377;{{ ticket_price }} per seat</span>
+        </div>
+
+        <div class="showtime-chips">
+          {% for sh in th.shows %}
+            <a
+              href="{{ url_for('booking', movie_id=movie.movie_id, show_id=sh.show_id) }}"
+              class="showtime-chip"
+            >
+              <span>{{ sh.show_time }}</span>
+              <small>{{ sh.show_date }}</small>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="panel-card">
+        <p style="color:var(--text-secondary);">Showtimes for this title will be announced soon.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

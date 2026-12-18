@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Book Tickets: {{ movie.title }} — MOVIE MAGIC{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+      <div>
+        <div class="section-eyebrow">&#127915; Smart Seat Reservation</div>
+        <h1 class="section-title">{{ movie.title }}</h1>
+        <p style="color:var(--text-secondary);margin-top:4px;">
+          {{ movie.genre }} &bull; {{ movie.language }} &bull; {{ movie.duration }} &bull; &#8377;{{ ticket_price }} per seat
+        </p>
+      </div>
+      <a href="{{ url_for('movie_details', movie_id=movie.movie_id) }}" class="btn btn-outline btn-sm">
+        &larr; Movie Details
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container">
+    <!-- Hidden data payload consumed by booking.js -->
+    <div
+      id="bookingConfigData"
+      data-shows='{{ shows|tojson }}'
+      data-active-show-id="{{ active_show.show_id }}"
+      data-active-theatre-id="{{ active_show.theatre_id }}"
+      data-active-date="{{ active_show.show_date }}"
+      data-ticket-price="{{ active_show.price or ticket_price }}"
+    ></div>
+
+    <div class="booking-layout">
+      <!-- Left Column: Theatre, Date, Showtime & Cinema Seats -->
+      <div>
+        <!-- Step 1: Theatre Selection -->
+        <div class="panel-card" style="margin-bottom:24px;">
+          <h2 style="font-size:1.15rem;margin-bottom:14px;">
+            <span class="text-gold">1.</span> Select Theatre
+          </h2>
+          <div class="theatre-selector-grid">
+            {% for th in theatres %}
+            <button
+              type="button"
+              class="selector-card theatre-select-card {% if th.theatre_id == active_show.theatre_id %}active{% endif %}"
+              data-theatre-id="{{ th.theatre_id }}"
+            >
+              <div style="font-weight:800;font-size:0.98rem;margin-bottom:4px;">{{ th.theatre_name }}</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">{{ th.theatre_location }}</div>
+              <div style="font-size:0.78rem;color:var(--accent-gold);margin-top:8px;font-weight:700;">
+                Ticket: &#8377;{{ ticket_price }}
+              </div>
+            </button>
+            {% endfor %}
+          </div>
+
+          <!-- Step 2: Date Selection -->
+          <h2 style="font-size:1.15rem;margin-bottom:10px;">
+            <span class="text-gold">2.</span> Select Date
+          </h2>
+          <div class="date-pills" id="datePillsContainer">
+            {% for d in dates %}
+              <button type="button" class="pill-btn {% if d == active_show.show_date %}active{% endif %}">{{ d }}</button>
+            {% endfor %}
+          </div>
+
+          <!-- Step 3: Showtime Selection -->
+          <h2 style="font-size:1.15rem;margin-bottom:10px;">
+            <span class="text-gold">3.</span> Select Showtime
+          </h2>
+          <div class="time-pills" id="timePillsContainer">
+            {% for sh in shows if sh.theatre_id == active_show.theatre_id and sh.show_date == active_show.show_date %}
+              <button type="button" class="pill-btn {% if sh.show_id == active_show.show_id %}active{% endif %}">
+                {{ sh.show_time }} &middot; &#8377;{{ sh.price }}
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Step 4: Interactive Cinema Seat Map -->
+        <div class="panel-card">
+          <h2 style="font-size:1.15rem;margin-bottom:6px;">
+            <span class="text-gold">4.</span> Select Your Seats
+          </h2>
+          <p style="font-size:0.86rem;color:var(--text-secondary);">
+            Click available green seats to select multiple tickets. Booked grey seats cannot be selected.
+          </p>
+
+          <div class="cinema-hall">
+            <div class="cinema-screen-wrap">
+              <div class="cinema-screen"></div>
+              <div class="screen-label">All Eyes This Way &bull; Cinema Screen</div>
+            </div>
+
+            <div class="seat-legend">
+              <div class="legend-item">
+                <span class="legend-box available"></span>
+                <span>Available</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-box booked"></span>
+                <span>Booked</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-box selected"></span>
+                <span>Selected</span>
+              </div>
+            </div>
+
+            <div class="seat-grid-wrapper">
+              {% for row in seat_rows %}
+              <div class="seat-row">
+                <span class="row-label">{{ row }}</span>
+                {% for col in seat_cols %}
+                  {% set seat_id = row ~ col %}
+                  {% set status = seat_map.get(seat_id, 'available') %}
+                  {% if col == 6 %}
+                    <span class="seat-aisle-gap"></span>
+                  {% endif %}
+                  <button
+                    type="button"
+                    class="seat-btn {{ status }}"
+                    data-seat-id="{{ seat_id }}"
+                    title="Seat {{ seat_id }} ({{ status|capitalize }})"
+                    {% if status == 'booked' %}disabled{% endif %}
+                  >
+                    {{ seat_id }}
+                  </button>
+                {% endfor %}
+                <span class="row-label">{{ row }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Booking Summary -->
+      <aside class="booking-summary-sticky">
+        <div class="panel-card">
+          <div style="display:flex;gap:14px;align-items:center;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border-subtle);">
+            <img
+              src="{{ url_for('static', filename=movie.poster) }}"
+              alt="{{ movie.title }}"
+              style="width:68px;height:100px;object-fit:cover;border-radius:10px;border:1px solid var(--border-gold);"
+            />
+            <div>
+              <span style="font-size:0.74rem;color:var(--accent-gold);font-weight:700;text-transform:uppercase;">Booking Summary</span>
+              <h3 style="font-size:1.15rem;margin-top:2px;">{{ movie.title }}</h3>
+              <p style="font-size:0.82rem;color:var(--text-muted);">{{ movie.language }} &bull; {{ movie.duration }}</p>
+            </div>
+          </div>
+
+          <div class="summary-row">
+            <span class="text-muted">Theatre</span>
+            <strong id="summaryTheatre" style="text-align:right;">{{ active_show.theatre_name }}</strong>
+          </div>
+          <div class="summary-row">
+            <span class="text-muted">Date</span>
+            <strong id="summaryDate">{{ active_show.show_date }}</strong>
+          </div>
+          <div class="summary-row">
+            <span class="text-muted">Showtime</span>
+            <strong id="summaryTime">{{ active_show.show_time }}</strong>
+          </div>
+          <div class="summary-row">
+            <span class="text-muted">Ticket Price</span>
+            <strong id="summaryTicketPrice">&#8377;{{ active_show.price or ticket_price }}</strong>
+          </div>
+          <div class="summary-row">
+            <span class="text-muted">Tickets</span>
+            <strong id="summaryCount">0</strong>
+          </div>
+
+          <div style="padding:12px 0;border-bottom:1px solid var(--border-subtle);">
+            <span class="text-muted" style="font-size:0.86rem;">Selected Seats</span>
+            <div class="selected-seats-chips" id="summarySeatsWrap">
+              <span class="text-muted">No seats selected yet</span>
+            </div>
+          </div>
+
+          <div class="summary-total">
+            <span>Total Amount</span>
+            <span id="summaryTotal">&#8377;0</span>
+          </div>
+
+          <form action="{{ url_for('booking_summary') }}" method="post">
+            <input type="hidden" name="movie_id" value="{{ movie.movie_id }}" />
+            <input type="hidden" name="show_id" id="formShowId" value="{{ active_show.show_id }}" />
+            <input type="hidden" name="selected_seats" id="formSelectedSeats" value="" />
+            <button type="submit" id="proceedBookingBtn" class="btn btn-primary btn-lg" style="width:100%;" disabled>
+              Review Booking Summary &rarr;
+            </button>
+          </form>
+
+          <p style="font-size:0.76rem;color:var(--text-muted);text-align:center;margin-top:12px;">
+            Protected by atomic seat locking to prevent double bookings.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/booking.js') }}"></script>
+{% endblock %}

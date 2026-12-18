@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Login — MOVIE MAGIC{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="container" style="display:flex;justify-content:center;">
+    <div class="auth-card">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div class="section-eyebrow">&#127903; Member Access</div>
+        <h1 class="section-title" style="font-size:1.8rem;">Welcome Back</h1>
+        <p style="color:var(--text-secondary);font-size:0.9rem;margin-top:4px;">
+          Sign in to book movie tickets and manage your reservations.
+        </p>
+      </div>
+
+      <form method="post" action="{{ url_for('login') }}">
+        <input type="hidden" name="next" value="{{ next_url }}" />
+
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-control"
+            value="{{ email }}"
+            placeholder="you@example.com"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-control"
+            placeholder="Enter your password"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:6px;">
+          Login to Movie Magic
+        </button>
+      </form>
+
+      <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border-subtle);text-align:center;font-size:0.9rem;color:var(--text-secondary);">
+        New to Movie Magic?
+        <a href="{{ url_for('register') }}" class="text-gold" style="font-weight:700;">Create an account</a>
+      </div>
+
+      <div style="margin-top:14px;padding:12px;border-radius:10px;background:var(--bg-secondary);border:1px solid var(--border-subtle);font-size:0.8rem;color:var(--text-muted);">
+        <strong class="text-gold">Demo User:</strong> demo@moviemagic.com / Movie@123<br />
+        <a href="{{ url_for('admin_login') }}" class="text-red" style="font-weight:600;">Administrator Login &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
